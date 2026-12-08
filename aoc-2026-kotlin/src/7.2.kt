@@ -1,5 +1,24 @@
 import java.util.*
 
+fun getDistinctElements(a: List<String>, b: List<String>): List<String> {
+    val ans = mutableListOf<String>()
+    a.forEach { el ->
+        run {
+            if (b.indexOf(el) == -1) {
+                ans += el
+            }
+        }
+    }
+    b.forEach { el ->
+        run {
+            if (a.indexOf(el) == -1) {
+                ans += el
+            }
+        }
+    }
+    return ans
+}
+
 fun main(args: Array<String>) {
     val sc = Scanner(System.`in`)
     val lines = generateSequence(::readLine).joinToString("\n").split("\n")
@@ -191,38 +210,23 @@ fun main(args: Array<String>) {
                         val nameb = b[0]
                         val name1b = b[3]
                         val name2b = b[5]
-                        if (nameb == "VRRM") {
-                            println("!!!!!!!!!!!!!!!!VRRM")
-                        }
                         var same1: String? = null
                         var same2: String? = null
-                        // name1, name2
-                        // name1b, name2b
-                        if (nameb == name) {
-                            if (name1 == name1b) {
-                                same1 = name2
-                                same2 = name2b
-                            } else if (name1 == name2b) {
-                                same1 = name2
-                                same2 = name1b
-                            } else if (name2 == name1b) {
-                                same1 = name1
-                                same2 = name2b
-                            } else if (name2 == name2b) {
-                                same1 = name1
-                                same2 = name1b
-                            }
-                        } else if (
-                            (name1 == name1b && name2 == name2b) or (name1 == name2b && name2 == name1b)
+                        if (
+                            getDistinctElements(
+                            listOf(name, name1, name2),
+                            listOf(nameb, name1b, name2b),
+                            ).size == 2
                         ) {
-                            if (at.containsKey(name) && !at.containsKey(nameb)) {
-                                same1 = name
-                                same2 = nameb
-                            } else if (at.containsKey(nameb) && !at.containsKey(name)) {
-                                same1 = name
-                                same2 = nameb
-                            }
+                            println("IT REALLY HAPPENS " + line + " " + lineb)
+                            val distincts = getDistinctElements(
+                                listOf(name, name1, name2),
+                                listOf(nameb, name1b, name2b),
+                            )
+                            same1 = distincts[0]
+                            same2 = distincts[1]
                         }
+
 //                            println("same1 " + same1 + " same2 " + same2)
                         if (same1 != null && same2 != null) {
                             if (at.containsKey(same1) && !at.containsKey(same2)) {
