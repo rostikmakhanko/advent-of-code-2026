@@ -19,5 +19,5 @@ fun main(args: Array<String>) {
         curLen ++
     }
     println(curS.substring(passwordStart, passwordStart + passwordLength))
-    // 8132
+    // jgbgqwfjgqnkfwbg
 }
