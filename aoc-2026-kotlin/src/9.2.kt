@@ -169,9 +169,31 @@ import kotlin.collections.plus
 //    }
 //}
 
+val pipeExitMap = mutableMapOf<Pair<Pair<Int, Int>, Pair<Int, Int>>, Pair<Pair<Int, Int>, Pair<Int, Int>>>()
+
+fun dfsIntoPipe(matrix: MutableList<MutableList<Char>>, i: Int, j: Int, prevI: Int, prevJ: Int): Pair<Pair<Int,Int>, Pair<Int,Int>> {
+    val mapKey = Pair(Pair(i, j), Pair(prevI, prevJ))
+    if (pipeExitMap.containsKey(mapKey)) {
+        return pipeExitMap[mapKey] ?: Pair(Pair(-1, -1), Pair(-1, -1))
+    }
+    if (matrix[i][j] == '.') {
+        val ans = Pair(Pair(i, j), Pair(prevI, prevJ))
+        pipeExitMap[mapKey] = ans
+        return ans
+    }
+    for ((first, second) in getPipeNeighbours(matrix, i, j)) {
+        if (Pair(first, second) != Pair(prevI, prevJ)) {
+            val ans = dfsIntoPipe(matrix, first, second, i, j)
+            pipeExitMap[mapKey] = ans
+            return ans
+        }
+    }
+    return Pair(Pair(-1, -1), Pair(-1, -1))
+}
+
 fun dfs(matrix: MutableList<MutableList<Char>>, visited: MutableList<MutableList<Boolean>>, i: Int, j: Int, prevI: Int, prevJ: Int, k: Int): Long {
-//    println("matrix " + i + " " + j)
-//    printMatrix(matrix)
+    println("matrix " + i + " " + j)
+    printMatrix(matrix)
     if (!isValidPos(matrix, i, j)) {
         return -1
     }
@@ -200,15 +222,26 @@ fun dfs(matrix: MutableList<MutableList<Char>>, visited: MutableList<MutableList
         visited[i][j] = false
         return -1
     }
-    for ((first, second) in getPipeNeighbours(matrix, i, j)) {
-        if (!visited[first][second]) {
-            val dfsResult = dfs(matrix, visited, first, second, i, j,k)
-            if (dfsResult >= 0) {
-                return dfsResult
-            }
-        }
+//    for ((first, second) in getPipeNeighbours(matrix, i, j)) {
+//        if (!visited[first][second]) {
+//            val dfsResult = dfs(matrix, visited, first, second, i, j,k)
+//            if (dfsResult >= 0) {
+//                return dfsResult
+//            }
+//        }
+//    }
+    val next = dfsIntoPipe(matrix, i, j, prevI, prevJ)
+    if (isValidPos(matrix, next.second.first, next.second.second)) {
+        visited[next.second.first][next.second.second] = true
+    }
+    val dfsResult = dfs(matrix, visited, next.first.first, next.first.second, prevI, prevJ, k)
+    if (dfsResult >= 0) {
+        return dfsResult
     }
     visited[i][j] = false
+    if (isValidPos(matrix, next.second.first, next.second.second)) {
+        visited[next.second.first][next.second.second] = false
+    }
     return -1
 }
 
