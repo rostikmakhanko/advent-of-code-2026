@@ -93,7 +93,7 @@ fun shapesPossibleToPlace(matrix: MutableList<MutableList<Char>>, i: Int, j: Int
             ans += shape
         }
     }
-    println("" + i + " " + j + " shapes possible to place " + ans.map { it.c })
+//    println("" + i + " " + j + " shapes possible to place " + ans.map { it.c })
     // filter out shapes that break other neighbours
     val diffs = listOf(Pair(-1, 0), Pair(0, 1), Pair(1, 0), Pair(0, -1))
     var answer = listOf<Shape>()
@@ -117,7 +117,7 @@ fun shapesPossibleToPlace(matrix: MutableList<MutableList<Char>>, i: Int, j: Int
             answer += candidateShape
         }
     }
-    println("" + i + " " + j + " shapes possible to place after filtering out bad ones " + ans.map { it.c })
+//    println("" + i + " " + j + " shapes possible to place after filtering out bad ones " + ans.map { it.c })
     return answer
 }
 
@@ -138,7 +138,9 @@ fun fillMatrix(matrix: MutableList<MutableList<Char>>): Int {
 }
 
 fun positionFactor(i: Int, j: Int): Long {
-    val factor: Long = 0
+    var factor: Long = 1
+    factor += i
+    factor += j * 1000
     return factor
 }
 
@@ -153,7 +155,7 @@ fun matrixPrice(matrix: MutableList<MutableList<Char>>): Long {
     for (i in 0..<n) {
         for (j in 0..<m) {
             if (!isEmptyCell(matrix, i, j) && matrix[i][j] != '#') {
-                ans += PRICES[matrix[i][j]] ?: 0
+                ans += (PRICES[matrix[i][j]] ?: 0) * positionFactor(i, j)
             }
         }
     }
@@ -174,12 +176,13 @@ fun main(args: Array<String>) {
         matrix += line.toMutableList()
     }
     while (fillMatrix(matrix) > 0) {
-        println("filling matrix")
-        printMatrix(matrix)
-        println()
+//        println("filling matrix")
+//        printMatrix(matrix)
+//        println()
     }
-    printMatrix(matrix)
-    println(isAllowedNeighbourPipe(matrix, 0, 1, 0, 0))
-    println(isAllowedNeighbourPipe(matrix, 0, 1, 0, 2))
-    // 8132
+//    printMatrix(matrix)
+//    println(isAllowedNeighbourPipe(matrix, 0, 1, 0, 0))
+//    println(isAllowedNeighbourPipe(matrix, 0, 1, 0, 2))
+    println(matrixPrice(matrix))
+    // 8048844179
 }
