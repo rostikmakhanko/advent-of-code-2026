@@ -168,7 +168,7 @@ import kotlin.collections.plus
 //        println(row.joinToString(""))
 //    }
 //}
-
+var originalMatrix = mutableListOf<MutableList<Char>>()
 val pipeExitMap = mutableMapOf<Pair<Pair<Int, Int>, Pair<Int, Int>>, Pair<Pair<Int, Int>, Pair<Int, Int>>>()
 
 fun dfsIntoPipe(matrix: MutableList<MutableList<Char>>, i: Int, j: Int, prevI: Int, prevJ: Int): Pair<Pair<Int,Int>, Pair<Int,Int>> {
@@ -192,12 +192,13 @@ fun dfsIntoPipe(matrix: MutableList<MutableList<Char>>, i: Int, j: Int, prevI: I
 }
 
 fun dfs(matrix: MutableList<MutableList<Char>>, visited: MutableList<MutableList<Boolean>>, i: Int, j: Int, prevI: Int, prevJ: Int, k: Int): Long {
-    println("matrix " + i + " " + j)
-    printMatrix(matrix)
+    println("dfs " + i + " " + j + " from " + prevI + " " + prevJ)
+//    println("matrix " + i + " " + j + " " + matrix[i][j])
+//    printMatrix(matrix)
     if (!isValidPos(matrix, i, j)) {
         return -1
     }
-//    println("k = " + k)
+    println("k = " + k)
     visited[i][j] = true
     if (matrix[i][j] == '#') {
         return -1
@@ -222,25 +223,31 @@ fun dfs(matrix: MutableList<MutableList<Char>>, visited: MutableList<MutableList
         visited[i][j] = false
         return -1
     }
-//    for ((first, second) in getPipeNeighbours(matrix, i, j)) {
-//        if (!visited[first][second]) {
-//            val dfsResult = dfs(matrix, visited, first, second, i, j,k)
-//            if (dfsResult >= 0) {
-//                return dfsResult
-//            }
-//        }
-//    }
-    val next = dfsIntoPipe(matrix, i, j, prevI, prevJ)
-    if (isValidPos(matrix, next.second.first, next.second.second)) {
-        visited[next.second.first][next.second.second] = true
+    if (originalMatrix[i][j] != '.' && originalMatrix[prevI][prevJ] == '.') {
+//        println("original:")
+//        printMatrix(originalMatrix)
+        println("dfs into pipe " + " " + i + " " + j)
+        val next = dfsIntoPipe(matrix, i, j, prevI, prevJ)
+        if (isValidPos(matrix, next.second.first, next.second.second)) {
+            visited[next.second.first][next.second.second] = true
+        }
+        val dfsResult = dfs(matrix, visited, next.first.first, next.first.second, next.second.first, next.second.second, k)
+        if (dfsResult >= 0) {
+            return dfsResult
+        }
+        visited[i][j] = false
+        if (isValidPos(matrix, next.second.first, next.second.second)) {
+            visited[next.second.first][next.second.second] = false
+        }
+        return -1
     }
-    val dfsResult = dfs(matrix, visited, next.first.first, next.first.second, prevI, prevJ, k)
-    if (dfsResult >= 0) {
-        return dfsResult
-    }
-    visited[i][j] = false
-    if (isValidPos(matrix, next.second.first, next.second.second)) {
-        visited[next.second.first][next.second.second] = false
+    for ((first, second) in getPipeNeighbours(matrix, i, j)) {
+        if (!visited[first][second]) {
+            val dfsResult = dfs(matrix, visited, first, second, i, j,k)
+            if (dfsResult >= 0) {
+                return dfsResult
+            }
+        }
     }
     return -1
 }
@@ -265,13 +272,17 @@ fun main(args: Array<String>) {
 //    println(matrixPrice(matrix))
     var k = 0
     for (row in matrix) {
+        var rowCopy = mutableListOf<Char>()
         for (c in row) {
+            rowCopy += c
             if (c == '.') {
                 k ++
             }
         }
+        originalMatrix += rowCopy
     }
     println(k)
-    println(dfs(matrix, visited, 0, 0, -1, -1, k))
+//    visited[2][0] = true
+    println(dfs(matrix, visited, 2, 0, 1, 0, k))
     // 8048844179
 }
