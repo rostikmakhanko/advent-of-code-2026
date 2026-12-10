@@ -1,3 +1,4 @@
+import java.io.File
 import java.util.*
 import kotlin.collections.plus
 
@@ -254,7 +255,7 @@ fun dfs(matrix: MutableList<MutableList<Char>>, visited: MutableList<MutableList
 
 fun main(args: Array<String>) {
     val sc = Scanner(System.`in`)
-    val lines = generateSequence(::readLine).joinToString("\n").split("\n")
+    val lines = File("9.txt").readLines()
     val matrix = mutableListOf<MutableList<Char>>()
     val visited = mutableListOf<MutableList<Boolean>>()
     for (line in lines) {
@@ -272,7 +273,7 @@ fun main(args: Array<String>) {
 //    println(matrixPrice(matrix))
     var k = 0
     for (row in matrix) {
-        var rowCopy = mutableListOf<Char>()
+        val rowCopy = mutableListOf<Char>()
         for (c in row) {
             rowCopy += c
             if (c == '.') {
@@ -282,6 +283,22 @@ fun main(args: Array<String>) {
         originalMatrix += rowCopy
     }
     println(k)
+    val n = matrix.size
+    val m = matrix[0].size
+    for (i in 0..<n) {
+        for (j in 0..<m) {
+            if (matrix[i][j] != '.' && matrix[i][j] != '#') {
+                for (neighbour in getPipeNeighbours(matrix, i, j)) {
+                    val ni = neighbour.first
+                    val nj = neighbour.second
+                    if (matrix[ni][nj] == '.') {
+                        val mapKey = Pair(Pair(i, j), Pair(ni, nj))
+                        pipeExitMap[mapKey] = dfsIntoPipe(matrix, i, j, ni, nj)
+                    }
+                }
+            }
+        }
+    }
 //    visited[2][0] = true
     println(dfs(matrix, visited, 2, 0, 1, 0, k))
     // 8048844179
