@@ -1,6 +1,5 @@
 import java.io.File
 import java.util.*
-import kotlin.collections.plus
 
 //class Shape(
 //    val c: Char = '|',
@@ -164,11 +163,20 @@ import kotlin.collections.plus
 //    return ans
 //}
 //
-//fun printMatrix(matrix: MutableList<MutableList<Char>>) {
-//    for (row in matrix) {
-//        println(row.joinToString(""))
-//    }
-//}
+
+fun clearConsole() {
+    print("\u001b[H\u001b[2J")
+    System.out.flush()
+}
+
+fun printMatrixWithClearConsole(matrix: MutableList<MutableList<Char>>) {
+    clearConsole()
+    for (row in matrix) {
+        println(row.joinToString(""))
+    }
+    Thread.sleep(5)
+}
+
 var originalMatrix = mutableListOf<MutableList<Char>>()
 val pipeExitMap = mutableMapOf<Pair<Pair<Int, Int>, Pair<Int, Int>>, Pair<Pair<Int, Int>, Pair<Int, Int>>>()
 
@@ -193,13 +201,13 @@ fun dfsIntoPipe(matrix: MutableList<MutableList<Char>>, i: Int, j: Int, prevI: I
 }
 
 fun dfs(matrix: MutableList<MutableList<Char>>, visited: MutableList<MutableList<Boolean>>, i: Int, j: Int, prevI: Int, prevJ: Int, k: Int): Long {
-    println("dfs " + i + " " + j + " from " + prevI + " " + prevJ)
+//    println("dfs " + i + " " + j + " from " + prevI + " " + prevJ)
 //    println("matrix " + i + " " + j + " " + matrix[i][j])
-//    printMatrix(matrix)
+    printMatrixWithClearConsole(matrix)
     if (!isValidPos(matrix, i, j)) {
         return -1
     }
-    println("k = " + k)
+//    println("k = " + k)
     visited[i][j] = true
     if (matrix[i][j] == '#') {
         return -1
@@ -227,7 +235,7 @@ fun dfs(matrix: MutableList<MutableList<Char>>, visited: MutableList<MutableList
     if (originalMatrix[i][j] != '.' && originalMatrix[prevI][prevJ] == '.') {
 //        println("original:")
 //        printMatrix(originalMatrix)
-        println("dfs into pipe " + " " + i + " " + j)
+//        println("dfs into pipe " + " " + i + " " + j)
         val next = dfsIntoPipe(matrix, i, j, prevI, prevJ)
         if (isValidPos(matrix, next.second.first, next.second.second)) {
             visited[next.second.first][next.second.second] = true
@@ -300,6 +308,6 @@ fun main(args: Array<String>) {
         }
     }
 //    visited[2][0] = true
-    println(dfs(matrix, visited, 2, 0, 1, 0, k))
+    println(dfs(matrix, visited, n - 1, 1, n - 2, 0, k))
     // 8048844179
 }
