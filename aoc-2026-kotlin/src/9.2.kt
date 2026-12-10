@@ -207,6 +207,9 @@ fun dfs(matrix: MutableList<MutableList<Char>>, visited: MutableList<MutableList
     if (!isValidPos(matrix, i, j)) {
         return -1
     }
+    if (visited[i][j]) {
+        return -1
+    }
 //    println("k = " + k)
     visited[i][j] = true
     if (matrix[i][j] == '#') {
@@ -311,3 +314,5 @@ fun main(args: Array<String>) {
     println(dfs(matrix, visited, n - 1, 1, n - 2, 0, k))
     // 8048844179
 }
+
+// java -cp aoc-2026-kotlin.jar _9_2Kt
